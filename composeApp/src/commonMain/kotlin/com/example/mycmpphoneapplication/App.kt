@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import coil3.compose.AsyncImage
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -49,9 +50,12 @@ fun App() {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
+                    AsyncImage(
+                        model = "https://cdn.prod.website-files.com/66ce0d4afd51b9abc525c513/68557105ad925c27b4bef468_kotlin-kmp-compose-multiplatform.png",
+                        placeholder = painterResource(Res.drawable.compose_multiplatform),
+                        contentDescription = null,
+                    )
                     Text("Compose: $greeting")
-                    Text("Extra Info")
                 }
             }
         }

@@ -41,10 +41,15 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            
+
+            // ktor网络库和序列化库
             implementation("io.ktor:ktor-client-core:3.4.0")
             implementation("io.ktor:ktor-client-content-negotiation:3.4.0")
             implementation("io.ktor:ktor-serialization-kotlinx-json:3.4.0")
+
+            // coil图片加载库
+            implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+            implementation("io.coil-kt.coil3:coil-network-ktor3:3.3.0")
         }
         iosMain.dependencies {
             implementation("io.ktor:ktor-client-darwin:3.4.0")
