@@ -14,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
 import mycmpphoneapplication.composeapp.generated.resources.Res
@@ -24,6 +26,9 @@ import mycmpphoneapplication.composeapp.generated.resources.compose_multiplatfor
 fun App() {
     MaterialTheme {
         var showContent by remember { mutableStateOf(true) }
+        var greeting by remember { mutableStateOf("Loading...") }
+        // ✅ 创建一个协程作用域，绑定到Composable的生命周期
+        val scope = rememberCoroutineScope()
         Column(
             modifier = Modifier
                 .background(MaterialTheme.colorScheme.primaryContainer)
@@ -31,11 +36,15 @@ fun App() {
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Button(onClick = { showContent = !showContent }) {
+            Button(onClick = {
+//                showContent = !showContent
+                scope.launch {
+                    greeting = Greeting().greet()
+                }
+            }) {
                 Text("Click me!")
             }
             AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,

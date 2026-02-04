@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -29,6 +30,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
+            implementation("io.ktor:ktor-client-okhttp:3.4.0")
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -39,6 +41,13 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            
+            implementation("io.ktor:ktor-client-core:3.4.0")
+            implementation("io.ktor:ktor-client-content-negotiation:3.4.0")
+            implementation("io.ktor:ktor-serialization-kotlinx-json:3.4.0")
+        }
+        iosMain.dependencies {
+            implementation("io.ktor:ktor-client-darwin:3.4.0")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
