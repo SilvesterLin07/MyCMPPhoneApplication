@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.koin)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+compose.resources {
+    publicResClass = true
+    generateResClass = always
 }
 
 kotlin {
@@ -22,6 +31,8 @@ kotlin {
         }.configure {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
+
+        androidResources.enable = true
     }
 
     // For iOS targets, this is also where you should
@@ -51,10 +62,6 @@ kotlin {
         }
     }
 
-    dependencies {
-        api(platform(libs.koin.bom))
-        api(libs.koin.core)
-    }
 
     // Source set declarations.
     // Declaring a target automatically creates a source set with the same name. By default, the
@@ -65,15 +72,25 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
+                implementation(libs.androidx.lifecycle.viewmodelCompose)
+                // compose相关
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.material3)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.components.resources)
+                implementation(libs.compose.uiToolingPreview)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
+
                 // Add KMP dependencies here
                 // ktor网络库和序列化库
-                api("io.ktor:ktor-client-core:3.4.0")
-                api("io.ktor:ktor-client-content-negotiation:3.4.0")
-                api("io.ktor:ktor-serialization-kotlinx-json:3.4.0")
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
 
                 // coil图片加载库
-                api("io.coil-kt.coil3:coil-compose:3.3.0")
-                api("io.coil-kt.coil3:coil-network-ktor3:3.3.0")
+                implementation(libs.coil.compose)
+                implementation(libs.coil.network.ktor3)
             }
         }
 
@@ -89,7 +106,7 @@ kotlin {
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
 
-                api("io.ktor:ktor-client-okhttp:3.4.0")
+                implementation(libs.ktor.client.okhttp)
             }
         }
 
@@ -109,7 +126,7 @@ kotlin {
                 // on common by default and will correctly pull the iOS artifacts of any
                 // KMP dependencies declared in commonMain.
 
-                api("io.ktor:ktor-client-darwin:3.4.0")
+                implementation(libs.ktor.client.darwin)
             }
         }
     }

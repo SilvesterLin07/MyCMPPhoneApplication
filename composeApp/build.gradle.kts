@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.koin)
 }
 
 kotlin {
@@ -30,6 +31,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
+            implementation(project(":common"))
             implementation(project(":features:museum"))
         }
         commonMain.dependencies {
@@ -42,9 +44,20 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
 
+            // ktor网络库和序列化库
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+
+            // koin
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose.viewmodel.navigation)
+
+            implementation(project(":common"))
             implementation(project(":features:museum"))
         }
         iosMain.dependencies {
+            implementation(project(":common"))
             implementation(project(":features:museum"))
         }
         commonTest.dependencies {
@@ -82,5 +95,9 @@ android {
 
 dependencies {
     debugImplementation(libs.compose.uiTooling)
+}
+
+koinCompiler {
+    userLogs = true
 }
 

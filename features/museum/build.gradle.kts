@@ -2,6 +2,15 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.koin)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+compose.resources {
+    publicResClass = true
+    generateResClass = always
 }
 
 kotlin {
@@ -22,6 +31,8 @@ kotlin {
         }.configure {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
+
+        androidResources.enable = true
     }
 
     // For iOS targets, this is also where you should
@@ -60,8 +71,36 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
+                // compose相关
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.material3)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.components.resources)
+                implementation(libs.compose.uiToolingPreview)
+                implementation(libs.androidx.lifecycle.viewmodelCompose)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
+
+                // navigation
+                implementation(libs.navigation.compose)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
+                implementation(libs.material.icons.core)
+
                 // Add KMP dependencies here
-                api(project(":common"))
+                implementation(project(":common"))
+
+                // ktor网络库和序列化库
+                implementation(libs.ktor.client.core)
+                implementation(libs.ktor.client.content.negotiation)
+                implementation(libs.ktor.serialization.kotlinx.json)
+
+                // coil图片加载库
+                implementation(libs.coil.compose)
+                implementation(libs.coil.network.ktor3)
+
+                // koin
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose.viewmodel.navigation)
             }
         }
 
@@ -76,7 +115,8 @@ kotlin {
                 // Add Android-specific dependencies here. Note that this source set depends on
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
-                api(project(":common"))
+                implementation(project(":common"))
+                implementation(libs.ktor.client.okhttp)
             }
         }
 
@@ -95,9 +135,14 @@ kotlin {
                 // part of KMP’s default source set hierarchy. Note that this source set depends
                 // on common by default and will correctly pull the iOS artifacts of any
                 // KMP dependencies declared in commonMain.
-                api(project(":common"))
+                implementation(project(":common"))
+                implementation(libs.ktor.client.darwin)
             }
         }
     }
 
+}
+
+koinCompiler {
+    userLogs = true
 }
