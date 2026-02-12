@@ -17,10 +17,18 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,7 +38,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.museum.data.model.MuseumObject
+import com.example.museum.viewmodel.MuseumListEffect
+import com.example.museum.viewmodel.MuseumListIntent
 import com.example.museum.viewmodel.MuseumListViewModel
+import kotlinx.coroutines.launch
 import mycmpphoneapplication.common.generated.resources.Res
 import mycmpphoneapplication.common.generated.resources.no_data_available
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -38,26 +49,59 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MuseumListScreen(
     viewModel : MuseumListViewModel = koinViewModel(),
     navigateToDetails: (objectId: Int) -> Unit
 ) {
-    val list by viewModel.objects.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        viewModel.handleIntent(MuseumListIntent.Load)
+    }
 
-    if (list.isNotEmpty()) {
-        AnimatedContent(list.isNotEmpty()) { objectsAvailable ->
-            if (objectsAvailable) {
-                MuseumGrid(
-                    list = list,
-                    onItemClicked = navigateToDetails,
-                )
-            } else {
-                EmptyScreenContent(Modifier.fillMaxSize())
+    val snackBarState = remember {
+        SnackbarHostState()
+    }
+
+    val scope = rememberCoroutineScope()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel.effect) {
+        viewModel.effect.collect { effect ->
+            when(effect) {
+                is MuseumListEffect.NavigateToDetail -> {
+                    navigateToDetails(effect.objectId)
+                }
+
+                is MuseumListEffect.ShowToast -> {
+                    snackBarState.showSnackbar(effect.content)
+                }
             }
         }
-    } else {
-        EmptyScreenContent()
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackBarState) }) {
+        if (state.loading) {
+            LoadingIndicator()
+        }
+        if (state.objects.isNotEmpty()) {
+            AnimatedContent(state.objects.isNotEmpty()) { objectsAvailable ->
+                if (objectsAvailable) {
+                    MuseumGrid(
+                        list = state.objects,
+                        onItemClicked = { id ->
+                            scope.launch {
+                                viewModel.handleIntent(MuseumListIntent.Click(id))
+                            }
+                        },
+                    )
+                } else {
+                    EmptyScreenContent(Modifier.fillMaxSize())
+                }
+            }
+        } else {
+            EmptyScreenContent()
+        }
     }
 }
 

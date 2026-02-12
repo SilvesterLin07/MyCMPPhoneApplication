@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -16,13 +17,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,22 +39,34 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.museum.data.model.MuseumObject
+import com.example.museum.viewmodel.MuseumDetailIntent
 import com.example.museum.viewmodel.MuseumDetailViewModel
+import mycmpphoneapplication.common.generated.resources.Res as CommonRes
+import mycmpphoneapplication.common.generated.resources.*
 import mycmpphoneapplication.features.museum.generated.resources.Res
 import mycmpphoneapplication.features.museum.generated.resources.*
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MuseumDetailScreen(
     objectId: Int,
     viewModel: MuseumDetailViewModel = koinViewModel(),
     navigateBack: () -> Unit,
 ) {
-    val obj by viewModel.getObject(objectId).collectAsStateWithLifecycle()
-    AnimatedContent(obj != null) { available ->
+    LaunchedEffect(Unit) {
+        viewModel.handleIntent(MuseumDetailIntent.LoadData(objectId))
+    }
+
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    if (state.loading) {
+        LoadingIndicator()
+    }
+    AnimatedContent(state.detail != null) { available ->
         if (available) {
-            MuseumDetails(obj!!, navigateBack)
+            MuseumDetails(state.detail!!, navigateBack)
         } else {
             EmptyScreenContent()
         }
@@ -75,7 +91,8 @@ fun MuseumDetails(details: MuseumObject, navigateBack: () -> Unit) {
             AsyncImage(model = details.primaryImage,
                 contentDescription = details.title,
                 contentScale = ContentScale.FillWidth,
-                modifier = Modifier.fillMaxWidth().background(Color.LightGray))
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f).background(Color.LightGray)
+            )
             SelectionContainer {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Text(details.title, style = MaterialTheme.typography.headlineMedium)
